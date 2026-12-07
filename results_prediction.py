@@ -206,7 +206,7 @@ countries=df_linear.country.unique()
 ### OLS ###
 
 # Define out dictionary
-results={"country":[],"fatalities":[],"shape":[],"n":[]}
+results={"country":[],"fatalities":[],"shape":[],"n":[],"win":[]}
 
 # For each country
 for n in countries: 
@@ -230,9 +230,101 @@ for n in countries:
         results["fatalities"].append(means[i])
         # And append number of observations assigned to centroid
         results["n"].append(dist[i])
+        # Window length
+        results["win"].append(len(seq))
 
 # Get df
 results=pd.DataFrame(results)
+
+# Plot all shapes 
+
+# Dangerous
+
+# Sort dangerous shapes
+dang = results.loc[results["fatalities"] != 0].sort_values("fatalities", ascending=False)
+
+# Define plot grid
+fig, axs = plt.subplots(20, 10, figsize=(10 * 2.2, 20 * 1.6))
+plt.subplots_adjust(wspace=0.1, hspace=0.8)
+axs = axs.ravel()
+
+# Loop over each row in dangerous and plot sape
+for ax, (_, row) in zip(axs, dang.iterrows()):
+    ax.plot(row["shape"], color="black", linewidth=2, marker="o", markersize=4)
+    ax.set_ylim(-0.05, 1.05)
+    ax.set_axis_off()
+    
+    # Manually fix country names if too long and set country as title
+    if row['country'] =='Democratic Republic of Congo':
+        ax.set_title("DRC," + rf" $\bar{{y}}$={round(row['fatalities'],3)}",size=13)
+    elif row['country'] =='Central African Republic':
+        ax.set_title("CAR," + rf" $\bar{{y}}$={round(row['fatalities'],3)}",size=13)
+    elif row['country'] =='United Arab Emirates':
+        ax.set_title("UAE," + rf" $\bar{{y}}$={round(row['fatalities'],3)}",size=13)
+    elif row['country'] =='Republic of Congo':
+        ax.set_title("Congo," + rf" $\bar{{y}}$={round(row['fatalities'],3)}",size=13)
+    elif row['country'] =='Bosnia and Herzegovina':
+        ax.set_title("Bosnia," + rf" $\bar{{y}}$={round(row['fatalities'],3)}",size=13)
+    else:
+        ax.set_title(f"{row['country']},"+ rf" $\bar{{y}}$={round(row['fatalities'],3)}",size=13)
+
+# Remove excess subplots
+for ax in axs[len(dang):]:
+    ax.set_visible(False)
+
+plt.savefig("out/lin_dangerous_shapes.eps", bbox_inches="tight")
+plt.show()
+
+# Harmless
+harm = results.loc[results["fatalities"]==0]
+
+# Define plot grid
+fig, axs = plt.subplots(27, 15, figsize=(15 * 1.9, 27 * 1.8))
+plt.subplots_adjust(wspace=0.1, hspace=0.9)
+axs = axs.ravel()
+
+# Loop over each row in dangerous and plot sape
+for ax, (_, row) in zip(axs, harm.iterrows()):
+    ax.plot(row["shape"], color="black", linewidth=2, marker="o", markersize=4)
+    ax.set_ylim(-0.05, 1.05)
+    ax.set_axis_off()
+    
+    # Manually fix country names if too long and set country as title
+    if row['country'] =='Democratic Republic of Congo':
+        ax.set_title("DRC",size=17)
+    elif row['country'] =='Central African Republic':
+        ax.set_title("CAR",size=17)
+    elif row['country'] =='United Arab Emirates':
+        ax.set_title("UAE",size=17)
+    elif row['country'] =='Republic of Congo':
+        ax.set_title("Congo",size=17)
+    elif row['country'] =='Bosnia and Herzegovina':
+        ax.set_title("Bosnia",size=17)
+    elif row['country'] =='Dominican Republic':
+        ax.set_title("Dom. Rep.",size=17)     
+    elif row['country'] =='Equatorial Guinea':
+        ax.set_title("Eq. Guinea",size=17) 
+    elif row['country'] =='North Macedonia':
+        ax.set_title("Macedonia",size=17)   
+    elif row['country'] =='Trinidad and Tobago':
+        ax.set_title("Trinidad",size=17) 
+    elif row['country'] =='Papua New Guinea':
+        ax.set_title("PNG",size=17)   
+    elif row['country'] =='Solomon Islands':
+        ax.set_title("Solomon I.",size=17)      
+    elif row['country'] =='United Kingdom':
+        ax.set_title("UK",size=17)       
+    elif row['country'] =='Czech Republic':
+        ax.set_title("Czechia",size=17)          
+    else:
+        ax.set_title(f"{row['country']}",size=17)
+
+# Remove excess subplots
+for ax in axs[len(harm):]:
+    ax.set_visible(False)
+
+plt.savefig("out/lin_harmless_shapes.eps", bbox_inches="tight")
+plt.show()
 
 # Plot top dangerous shapes
 dangerous=results.sort_values(by=["fatalities"])
@@ -257,6 +349,9 @@ for c,i,j in zip(range(1,21),[0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4],[0,1,2,3,
         axs[i, j].set_title("CAR",size=29)
     else:
         axs[i, j].set_title(f"{dangerous['country'].iloc[-c]}",size=29)
+
+# Avergage window length
+print("Average window length dangerous shapes (OLS)", dangerous["win"].iloc[-20:].mean())
 
 # Save
 plt.savefig("out/results_dang_shapes_ols_top.eps",dpi=300,bbox_inches="tight")
@@ -287,6 +382,9 @@ for c,i,j in zip(range(0,20),[0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4],[0,1,2,3,
     else:
         axs[i, j].set_title(f"{harmless['country'].iloc[c]}",size=29)
 
+# Avergage window length
+print("Average window length harmless shapes (OLS)", harmless["win"].mean())
+
 # Save
 plt.savefig("out/results_dang_shapes_ols_bottom.eps",dpi=300,bbox_inches="tight")
 plt.show()
@@ -294,7 +392,7 @@ plt.show()
 ### RF ###
 
 # Define out dictionary
-results={"country":[],"fatalities":[],"shape":[],"n":[]}
+results={"country":[],"fatalities":[],"shape":[],"n":[],"win":[]}
 
 # For each country
 for n in countries: 
@@ -318,9 +416,101 @@ for n in countries:
         results["fatalities"].append(means[i])
         # And append number of observations assigned to centroid
         results["n"].append(dist[i])
+        # Window length
+        results["win"].append(len(seq))
 
 # Get df
 results=pd.DataFrame(results)
+
+# Plot all shapes 
+
+# Dangerous
+
+# Sort dangerous shapes
+dang = results.loc[results["fatalities"] != 0].sort_values("fatalities", ascending=False)
+
+# Define plot grid
+fig, axs = plt.subplots(21, 10, figsize=(10 * 2.2, 21 * 1.6))
+plt.subplots_adjust(wspace=0.1, hspace=0.8)
+axs = axs.ravel()
+
+# Loop through each row
+for ax, (_, row) in zip(axs, dang.iterrows()):
+    ax.plot(row["shape"], color="black", linewidth=2, marker="o", markersize=4)
+    ax.set_ylim(-0.05, 1.05)
+    ax.set_axis_off()
+    
+    # Manually fix country names if too long and set country as title
+    if row['country'] =='Democratic Republic of Congo':
+        ax.set_title("DRC," + rf" $\bar{{y}}$={round(row['fatalities'],3)}",size=13)
+    elif row['country'] =='Central African Republic':
+        ax.set_title("CAR," + rf" $\bar{{y}}$={round(row['fatalities'],3)}",size=13)
+    elif row['country'] =='United Arab Emirates':
+        ax.set_title("UAE," + rf" $\bar{{y}}$={round(row['fatalities'],3)}",size=13)
+    elif row['country'] =='Republic of Congo':
+        ax.set_title("Congo," + rf" $\bar{{y}}$={round(row['fatalities'],3)}",size=13)
+    elif row['country'] =='Bosnia and Herzegovina':
+        ax.set_title("Bosnia," + rf" $\bar{{y}}$={round(row['fatalities'],3)}",size=13)
+    else:
+        ax.set_title(f"{row['country']},"+ rf" $\bar{{y}}$={round(row['fatalities'],3)}",size=13)
+
+# Remove excess subplots
+for ax in axs[len(dang):]:
+    ax.set_visible(False)
+
+plt.savefig("out/nonlin_dangerous_shapes.eps", bbox_inches="tight")
+plt.show()
+
+# Harmless
+harm = results.loc[results["fatalities"]==0]
+
+# Define plot gird
+fig, axs = plt.subplots(27, 15, figsize=(15 * 1.9, 27 * 1.8))
+plt.subplots_adjust(wspace=0.1, hspace=0.9)
+axs = axs.ravel()
+
+# Loop through each row
+for ax, (_, row) in zip(axs, harm.iterrows()):
+    ax.plot(row["shape"], color="black", linewidth=2, marker="o", markersize=4)
+    ax.set_ylim(-0.05, 1.05)
+    ax.set_axis_off()
+    
+    # Manually fix country names if too long and set country as title
+    if row['country'] =='Democratic Republic of Congo':
+        ax.set_title("DRC",size=17)
+    elif row['country'] =='Central African Republic':
+        ax.set_title("CAR",size=17)
+    elif row['country'] =='United Arab Emirates':
+        ax.set_title("UAE",size=17)
+    elif row['country'] =='Republic of Congo':
+        ax.set_title("Congo",size=17)
+    elif row['country'] =='Bosnia and Herzegovina':
+        ax.set_title("Bosnia",size=17)
+    elif row['country'] =='Dominican Republic':
+        ax.set_title("Dom. Rep.",size=17)     
+    elif row['country'] =='Equatorial Guinea':
+        ax.set_title("Eq. Guinea",size=17) 
+    elif row['country'] =='North Macedonia':
+        ax.set_title("Macedonia",size=17)   
+    elif row['country'] =='Trinidad and Tobago':
+        ax.set_title("Trinidad",size=17) 
+    elif row['country'] =='Papua New Guinea':
+        ax.set_title("PNG",size=17)   
+    elif row['country'] =='Solomon Islands':
+        ax.set_title("Solomon I.",size=17)      
+    elif row['country'] =='United Kingdom':
+        ax.set_title("UK",size=17)       
+    elif row['country'] =='Czech Republic':
+        ax.set_title("Czechia",size=17)          
+    else:
+        ax.set_title(f"{row['country']}",size=17)
+
+# Remove excess subplots
+for ax in axs[len(harm):]:
+    ax.set_visible(False)
+
+plt.savefig("out/nonlin_harmless_shapes.eps", bbox_inches="tight")
+plt.show()
 
 # Plot top dangerous shapes
 dangerous=results.sort_values(by=["fatalities"])
@@ -345,6 +535,9 @@ for c,i,j in zip(range(1,21),[0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4],[0,1,2,3,
         axs[i, j].set_title("CAR",size=29)
     else:
         axs[i, j].set_title(f"{dangerous['country'].iloc[-c]}",size=29)
+
+# Avergage window length
+print("Average window length dangerous shapes (RF)", dangerous["win"].iloc[-20:].mean())
 
 # Save
 plt.savefig("out/results_dang_shapes_rf_top.eps",dpi=300,bbox_inches="tight")
@@ -374,6 +567,9 @@ for c,i,j in zip(range(0,20),[0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4],[0,1,2,3,
         axs[i, j].set_title("CAR",size=29)
     else:
         axs[i, j].set_title(f"{harmless['country'].iloc[c]}",size=29)
+
+# Avergage window length
+print("Average window length harmless shapes (RF)", harmless["win"].mean())
 
 # Save
 plt.savefig("out/results_dang_shapes_rf_bottom.eps",dpi=300,bbox_inches="tight")
